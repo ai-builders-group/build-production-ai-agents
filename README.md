@@ -24,7 +24,7 @@ We define "Production-Ready" as **Stateful, Reliable, and Observable.**
 *   **🛡️ Reliability:** [Pydantic](https://docs.pydantic.dev/) (Structured output & validation)
 *   **💾 Memory:** FAISS & Vector Stores (RAG)
 *   **🖥️ Interface:** [Chainlit](https://docs.chainlit.io/get-started/overview) (Interactive UI)
-*   **🚀 Deployment:** Docker & Google Cloud Run
+*   **🚀 Deployment:** Docker (you run the container locally; no lesson deploys it to a cloud)
 
 ---
 
@@ -67,6 +67,29 @@ cd build-production-ai-agents
 ```
 
 Open the file `curriculum/START_HERE_Welcome.pdf` to begin.
+
+This branch has only the lessons. The finished code and `requirements.txt` are on `main`, and each lesson's code is in its tag. Use Python 3.11, 3.12 or 3.13. On a Mac, you need macOS 15 or later. Intel Macs will probably not work, because current PyTorch has no files for them. We have not tested these versions on a Mac.
+
+**If you type the code from the lesson PDFs, change these lines.** The models, LangChain and LangGraph have changed since the PDFs were written:
+*   **Every lesson with a `model=` line:** write `model="mistralai/mistral-small-2603"`. The printed `google/gemini-2.5-flash` and `google/gemini-2.5-pro` are no longer on OpenRouter's list. The lesson tags still contain the old names, so change the line there too.
+*   **Lesson 4:** write `from langchain_text_splitters import RecursiveCharacterTextSplitter`. The printed `langchain.text_splitter` no longer exists. The tags from `lesson-4-complete` on still use it, so change it there too.
+*   **Lesson 5:** write `llm_with_tools.invoke(...)`. The printed `ll_with_tools` is a typo.
+*   **Lessons 2, 3 and 5:** in the agent's state class, write `messages: Annotated[List[...], operator.add]`, with the printed types inside `List[...]`. Add `Annotated` to the `typing` import, and add `import operator` if it is missing. Without this the agent forgets earlier messages, and after a tool call that includes your question and its security rules.
+*   **Lessons 3 and 5:** add `handle_tool_errors=True` to `ToolNode(...)`. Without it, a tool that fails stops the whole agent.
+*   **Lessons 3 and 5:** write `graph_builder.compile().with_config(recursion_limit=25)`. Without the limit, an agent that keeps calling tools can spend your credit for thousands of steps.
+*   **Lesson 10:** delete `COPY .env .` from the Dockerfile, and make sure your `.dockerignore` has the lines `**/.env` and `**/.env.*`. This branch's file now has them. Older copies of this branch, the file printed in the lesson and the `lesson-10-complete` tag don't, so add them there. The tag needs the Dockerfile change too. Otherwise your keys end up inside the image. If the build stops because it can't find `.env`, the `COPY .env .` line is still in your Dockerfile. Start the container with `docker run -p 8000:8000 -v "$PWD/.env:/app/.env:ro" <image>`, where `<image>` is the name you gave it.
+
+If an error names `OPENAI_API_KEY`, your `OPENROUTER_API_KEY` was not found: check your `.env` file.
+
+To install the exact versions we tested, set this in every new terminal before the `pip install` lines:
+```
+# macOS / Linux
+export PIP_CONSTRAINT=https://raw.githubusercontent.com/ai-builders-group/build-production-ai-agents/main/requirements.txt
+# Windows PowerShell
+$env:PIP_CONSTRAINT="https://raw.githubusercontent.com/ai-builders-group/build-production-ai-agents/main/requirements.txt"
+```
+
+See [CHANGELOG.md](CHANGELOG.md) for what changed and who is affected.
 
 
 ### 2. Stuck? Check the Solution
