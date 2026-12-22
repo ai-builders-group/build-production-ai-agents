@@ -6,6 +6,8 @@ from dotenv import load_dotenv
 from langchain_core.messages import HumanMessage
 from langchain_openai import ChatOpenAI
 
+from model_config import MODEL
+
 # --- 1. Import Components for Testing ---
 from agent_graph_factory import build_agent_graph
 from tools.retriever_tool import codebase_retriever
@@ -25,6 +27,8 @@ VECTORSTORE_BACKUP_PATH = "./vectorstore_backup"
 # --- 2. Main Demonstration Function ---
 def main():
     """Main function to demonstrate the resilient agent's features."""
+    if not os.getenv("OPENROUTER_API_KEY"):
+        raise SystemExit("OPENROUTER_API_KEY is not set. Add it to your .env file (Lesson 1).")
     print("--- Resilient Agent Demonstration ---")
 
     # --- SCENARIO 1: DEMONSTRATE GRACEFUL FAILURE ---
@@ -32,6 +36,8 @@ def main():
 
     # Arrange: Temporarily hide the vectorstore to simulate a failure condition.
     if os.path.exists(VECTORSTORE_PATH):
+        # A backup left by an earlier crash would swallow the new one.
+        shutil.rmtree(VECTORSTORE_BACKUP_PATH, ignore_errors=True)
         shutil.move(VECTORSTORE_PATH, VECTORSTORE_BACKUP_PATH)
         print(
             f"Temporarily moved vectorstore to '{VECTORSTORE_BACKUP_PATH}' to simulate failure."
@@ -42,22 +48,23 @@ def main():
     llm = ChatOpenAI(
         base_url="https://openrouter.ai/api/v1",
         api_key=os.getenv("OPENROUTER_API_KEY"),
-        model="google/gemini-2.5-flash",
+        model=MODEL,
         temperature=0,
     )
     app = build_agent_graph(llm, tools)
     query1 = "What is the purpose of the 'call_model' function?"
     initial_state1 = {"messages": [HumanMessage(content=query1)]}
     print(f"\nHuman: {query1}")
-    response1 = app.invoke(initial_state1)
+    try:
+        response1 = app.invoke(initial_state1)
 
-    # Assert: Observe the agent's helpful error message instead of a crash.
-    print(f"Agent: {response1['messages'][-1].content}")
-
-    # Cleanup: Restore the vectorstore for the next scenario.
-    if os.path.exists(VECTORSTORE_BACKUP_PATH):
-        shutil.move(VECTORSTORE_BACKUP_PATH, VECTORSTORE_PATH)
-        print(f"\nRestored vectorstore from backup.")
+        # Assert: Observe the agent's helpful error message instead of a crash.
+        print(f"Agent: {response1['messages'][-1].content}")
+    finally:
+        # Cleanup: Restore the vectorstore, also when the model call fails.
+        if os.path.exists(VECTORSTORE_BACKUP_PATH):
+            shutil.move(VECTORSTORE_BACKUP_PATH, VECTORSTORE_PATH)
+            print(f"\nRestored vectorstore from backup.")
 
     # --- SCENARIO 2: DEMONSTRATE CACHING ---
     print("\n\n--- SCENARIO 2: CACHING (DIRECT FUNCTION CALL) ---")

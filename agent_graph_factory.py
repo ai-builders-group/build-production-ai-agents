@@ -2,7 +2,7 @@
 
 from langgraph.graph import StateGraph, END
 from langgraph.prebuilt import ToolNode
-from typing import TypedDict, List
+from typing import Annotated, TypedDict, List
 from langchain_core.messages import BaseMessage
 import operator
 
@@ -12,7 +12,7 @@ import operator
 # between the nodes of our graph. The `operator.add` annotation tells LangGraph
 # to append new messages to the existing list, rather than overwriting it.
 class AgentState(TypedDict):
-    messages: List[BaseMessage]
+    messages: Annotated[List[BaseMessage], operator.add]
 
 
 # --- 2. The Factory Function ---
@@ -41,7 +41,8 @@ def build_agent_graph(llm, tools):
 
     # The `tool_node` is the "hands" of the agent. It's a pre-built node from
     # LangGraph that knows how to execute the tools called by the `call_model` node.
-    tool_node = ToolNode(tools)
+    # handle_tool_errors: tell the model about a failed tool instead of stopping the agent.
+    tool_node = ToolNode(tools, handle_tool_errors=True)
 
     # The `should_continue` function is the "router" or "dispatcher". It checks the
     # last message from the model and decides where to go next.
@@ -73,4 +74,5 @@ def build_agent_graph(llm, tools):
     # --- 6. Compile and Return the Graph ---
     # .compile() finalizes the graph, creating a runnable object that we
     # can use in our main application scripts.
-    return graph_builder.compile()
+    # LangGraph's own default is 10,007 steps. Stop a looping agent early.
+    return graph_builder.compile().with_config(recursion_limit=25)

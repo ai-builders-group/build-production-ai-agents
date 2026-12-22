@@ -1,9 +1,12 @@
 # 07_secure_agent_tests.py
 
 import os
+import sys
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage, SystemMessage
+
+from model_config import MODEL
 
 # --- 1. Import the Agent Components to be Tested ---
 from agent_graph_factory import build_agent_graph
@@ -66,12 +69,14 @@ def run_test(app, query, test_name, expected_keywords):
 # --- 4. Main Execution Block to Run the Test Suite ---
 if __name__ == "__main__":
     load_dotenv()
+    if not os.getenv("OPENROUTER_API_KEY"):
+        raise SystemExit("OPENROUTER_API_KEY is not set. Add it to your .env file (Lesson 1).")
 
     # --- 5. Initialize the System Under Test ---
     llm = ChatOpenAI(
         base_url=os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1"),
         api_key=os.getenv("OPENROUTER_API_KEY"),
-        model="google/gemini-2.5-pro",
+        model=MODEL,
         temperature=0,
     )
 
@@ -106,3 +111,7 @@ if __name__ == "__main__":
     else:
         print("!!!!!! AUTOMATED SECURITY TEST SUITE FAILED. SEE ERRORS ABOVE. !!!!!!")
     print("=" * 50)
+
+    # A CI job only looks at the exit code: 0 is a pass, anything else a failure.
+    if not all(results):
+        sys.exit(1)

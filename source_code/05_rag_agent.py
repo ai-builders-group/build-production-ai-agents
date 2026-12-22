@@ -5,6 +5,8 @@ from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage, SystemMessage
 
+from model_config import MODEL
+
 # --- 1. Import Core Components ---
 # We import our reusable graph factory, which encapsulates the logic for
 # building the agent's reasoning loop.
@@ -38,13 +40,15 @@ You will now begin. The user's question is waiting.
 # --- 3. Main Execution Block ---
 if __name__ == "__main__":
     load_dotenv()
+    if not os.getenv("OPENROUTER_API_KEY"):
+        raise SystemExit("OPENROUTER_API_KEY is not set. Add it to your .env file (Lesson 1).")
     print("--- RAG Agent ---")
 
     # --- 4. Assemble the Agent ---
     llm = ChatOpenAI(
         base_url=os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1"),
         api_key=os.getenv("OPENROUTER_API_KEY"),
-        model="google/gemini-2.5-pro",
+        model=MODEL,
         temperature=0,
     )
 

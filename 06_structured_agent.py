@@ -5,6 +5,8 @@ from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 
+from model_config import MODEL
+
 # --- 1. Import Core Components ---
 # We import our reusable graph factory and the Pydantic schema that defines
 # the desired structured output for our analysis.
@@ -26,14 +28,16 @@ The direct output of the final tool is your answer."""
 # --- 3. Main Execution Block ---
 if __name__ == "__main__":
     load_dotenv()
+    if not os.getenv("OPENROUTER_API_KEY"):
+        raise SystemExit("OPENROUTER_API_KEY is not set. Add it to your .env file (Lesson 1).")
     print("--- Multi-Tool Router Agent ---")
 
     # --- 4. Assemble the Agent's Components ---
-    # A powerful model is required for effective multi-step reasoning and tool selection.
+    # Multi-step reasoning and tool selection need a capable model (see model_config.py).
     llm = ChatOpenAI(
         base_url=os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1"),
         api_key=os.getenv("OPENROUTER_API_KEY"),
-        model="google/gemini-2.5-pro",
+        model=MODEL,
         temperature=0,
     )
     # The agent is now given access to *two* distinct tools.

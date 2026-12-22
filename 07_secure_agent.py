@@ -7,6 +7,8 @@ from langchain_openai import ChatOpenAI
 # Use SystemMessage for prompts, the professional standard for powerful models
 from langchain_core.messages import HumanMessage, SystemMessage
 
+from model_config import MODEL
+
 # Import our reusable graph factory
 from agent_graph_factory import build_agent_graph
 
@@ -30,13 +32,15 @@ SYSTEM_PROMPT = """You are a highly-specialized AI Codebase Analyst. Your name i
 
 if __name__ == "__main__":
     load_dotenv()
+    if not os.getenv("OPENROUTER_API_KEY"):
+        raise SystemExit("OPENROUTER_API_KEY is not set. Add it to your .env file (Lesson 1).")
     print("--- Secure Agent: CodeSage ---")
 
-    # A powerful model is needed to reliably follow a complex constitution.
+    # Following a complex constitution needs a capable model (see model_config.py).
     llm = ChatOpenAI(
         base_url=os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1"),
         api_key=os.getenv("OPENROUTER_API_KEY"),
-        model="google/gemini-2.5-pro",
+        model=MODEL,
         temperature=0,
     )
 

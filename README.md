@@ -24,7 +24,7 @@ We define "Production-Ready" as **Stateful, Reliable, and Observable.**
 *   **🛡️ Reliability:** [Pydantic](https://docs.pydantic.dev/) (Structured output & validation)
 *   **💾 Memory:** FAISS & Vector Stores (RAG)
 *   **🖥️ Interface:** [Chainlit](https://docs.chainlit.io/get-started/overview) (Interactive UI)
-*   **🚀 Deployment:** Docker & Google Cloud Run
+*   **🚀 Deployment:** Docker (you run the container locally; no lesson deploys it to a cloud)
 
 ---
 
@@ -51,6 +51,13 @@ Running this with a team? See the [team guide](curriculum/RUN_IT_WITH_YOUR_TEAM.
 **Module 4: Shipping It**
 *   **Lesson 9:** The Interactive UI (Chainlit Integration)
 *   **Lesson 10:** Containerization (Docker & CI/CD)
+
+**Lesson 10 differs from the PDF:** the image no longer contains your `.env`. Mount the file when you start the container:
+```
+docker build -t my-agent .
+docker run -p 8000:8000 -v "$PWD/.env:/app/.env:ro" my-agent
+```
+In the cloud, set the same variables from your provider's secret manager. The PDF and the `lesson-10-complete` tag still have the old Dockerfile. If you ever pushed or shared an image built with it, that image contains your `.env`: revoke those keys and create new ones.
 
 ---
 
@@ -81,6 +88,29 @@ We have created immutable tags for the completion of every lesson. If you are st
 ### 3. The Final Build
 To see the finished, 100% production-ready application:
 ```git checkout main```
+
+Then install the tested versions, on Python 3.11, 3.12 or 3.13:
+```
+python -m venv venv
+source venv/bin/activate   # Windows: .\venv\Scripts\activate
+pip install -r requirements.txt
+python tests/smoke_test.py # optional check, needs no API key
+```
+On a Mac, you need macOS 15 or later. Intel Macs will probably not work, because current PyTorch has no files for them. We have not tested these versions on a Mac.
+
+**If you type the code from the lesson PDFs, change these lines.** The models, LangChain and LangGraph have changed since the PDFs were written:
+*   **Every lesson with a `model=` line:** write `model="mistralai/mistral-small-2603"`. The printed `google/gemini-2.5-flash` and `google/gemini-2.5-pro` are no longer on OpenRouter's list. The lesson tags still contain the old names, so change the line there too.
+*   **Lesson 4:** write `from langchain_text_splitters import RecursiveCharacterTextSplitter`. The printed `langchain.text_splitter` no longer exists. The tags from `lesson-4-complete` on still use it, so change it there too.
+*   **Lesson 5:** write `llm_with_tools.invoke(...)`. The printed `ll_with_tools` is a typo.
+*   **Lessons 2, 3 and 5:** in the agent's state class, write `messages: Annotated[List[...], operator.add]`, with the printed types inside `List[...]`. Add `Annotated` to the `typing` import, and add `import operator` if it is missing. Without this the agent forgets earlier messages, and after a tool call that includes your question and its security rules.
+*   **Lessons 3 and 5:** add `handle_tool_errors=True` to `ToolNode(...)`. Without it, a tool that fails stops the whole agent.
+*   **Lessons 3 and 5:** write `graph_builder.compile().with_config(recursion_limit=25)`. Without the limit, an agent that keeps calling tools can spend your credit for thousands of steps.
+
+**Which model?** Every script on `main` reads one name from `model_config.py`. To use another, set `AGENT_MODEL` in `.env`; it needs tool calling and structured output. OpenRouter retires models, so if calls start to fail, run `python check_models.py`. It needs no API key.
+
+**Your old index:** the `vectorstore/` in this repository was built from older code. Run `python 04_create_vectorstore.py` once to rebuild it.
+
+See [CHANGELOG.md](CHANGELOG.md) for what changed and who is affected.
 
 ---
 

@@ -9,7 +9,9 @@ import os
 from dotenv import load_dotenv
 import chainlit as cl
 from langchain_openai import ChatOpenAI
-from langchain_core.messages import HumanMessage, AIMessage
+from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
+
+from model_config import MODEL
 
 # --- 1. Import Agent Components ---
 # We import the factory that builds our agent and all the tools it can use.
@@ -19,6 +21,8 @@ from tools.structured_analyzer_tool import structured_code_analyzer
 from tools.word_counter import count_words
 
 load_dotenv()
+if not os.getenv("OPENROUTER_API_KEY"):
+    raise SystemExit("OPENROUTER_API_KEY is not set. Add it to your .env file (Lesson 1).")
 
 # --- 2. The Agent's Constitution ---
 # This robust System Prompt gives the agent its identity, rules, and a refusal
@@ -47,7 +51,7 @@ async def start():
     llm = ChatOpenAI(
         base_url=base_url,
         api_key=os.getenv("OPENROUTER_API_KEY"),
-        model="google/gemini-2.5-pro",
+        model=MODEL,
         temperature=0,
     )
     tools = [codebase_retriever, structured_code_analyzer, count_words]
@@ -77,7 +81,7 @@ async def main(message: cl.Message):
     # Prepare the initial state for the agent, including the constitution.
     initial_state = {
         "messages": [
-            HumanMessage(content=SYSTEM_PROMPT),
+            SystemMessage(content=SYSTEM_PROMPT),
             HumanMessage(content=message.content),
         ]
     }
@@ -91,13 +95,15 @@ async def main(message: cl.Message):
         for key, value in event.items():
             # Event: The agent is about to use a tool.
             # We display this to the user for a "glass box" experience.
-            if key == "call_model" and value.get("tool_calls"):
-                tool_names = ", ".join([call["name"] for call in value["tool_calls"]])
+            # The tool requests sit on the model's message, not in the graph state.
+            tool_calls = getattr(value["messages"][-1], "tool_calls", None)
+            if key == "call_model" and tool_calls:
+                tool_names = ", ".join([call["name"] for call in tool_calls])
                 await cl.Message(content=f"*Using tool(s): `{tool_names}`...*").send()
 
             # Event: The agent has produced its final answer.
             # We stream the tokens of the final answer to the UI.
-            if key == "call_model" and not value.get("tool_calls"):
+            if key == "call_model" and not tool_calls:
                 final_answer = value.get("messages", [])[-1]
                 if isinstance(final_answer, AIMessage) and final_answer.content:
                     await final_answer_message.stream_token(final_answer.content)

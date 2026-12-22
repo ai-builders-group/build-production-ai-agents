@@ -4,9 +4,13 @@ import os
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 
+from model_config import MODEL
+
 # --- 1. Load Environment Variables (The Cornerstone of Security) ---
 # This must be the first step to ensure all required keys are loaded before use.
 load_dotenv()
+if not os.getenv("OPENROUTER_API_KEY"):
+    raise SystemExit("OPENROUTER_API_KEY is not set. Add it to your .env file (Lesson 1).")
 
 # --- 2. Initialize the Language Model Client (The Universal Adapter) ---
 # We initialize our primary client for interacting with LLMs.
@@ -16,7 +20,7 @@ llm = ChatOpenAI(
     # The API key is loaded securely from the environment.
     api_key=os.getenv("OPENROUTER_API_KEY"),
     # We explicitly select our professional workhorse model.
-    #     model="google/gemini-2.5-flash",
+    model=MODEL,
 )
 
 
@@ -25,7 +29,7 @@ llm = ChatOpenAI(
 def get_llm_summary(text_to_summarize: str) -> str:
     """Invokes the LLM to summarize a given text."""
 
-    print("Requesting summary from our Gemini model via OpenRouter...")
+    print("Requesting summary from our model via OpenRouter...")
     try:
         # The .invoke() method sends the request to the LLM.
         response = llm.invoke(text_to_summarize)
@@ -53,5 +57,5 @@ if __name__ == "__main__":
     ai_summary = get_llm_summary(transformer_abstract)
 
     if ai_summary:
-        print("\n--- AI-Generated Summary (Gemini 2.5 Flash) ---")
+        print(f"\n--- AI-Generated Summary ({MODEL}) ---")
         print(ai_summary)

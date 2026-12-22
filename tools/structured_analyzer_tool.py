@@ -4,6 +4,7 @@ import os
 from langchain.tools import tool
 from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, Field
+from model_config import MODEL
 from schemas.function_analysis import FunctionAnalysis
 
 # --- 1. Import Resilience Decorators ---
@@ -55,7 +56,7 @@ def _analyze_with_retry_and_cache(code_snippet: str) -> FunctionAnalysis:
     llm = ChatOpenAI(
         base_url="https://openrouter.ai/api/v1",
         api_key=os.getenv("OPENROUTER_API_KEY"),
-        model="google/gemini-2.5-flash",
+        model=MODEL,
         temperature=0,
     )
 

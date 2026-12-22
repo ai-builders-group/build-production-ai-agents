@@ -1,12 +1,15 @@
 # 03_agent_with_tools.py
 
+import operator
 import os
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage, AIMessage, ToolMessage
 from langgraph.graph import StateGraph, END
 from langgraph.prebuilt import ToolNode
-from typing import TypedDict, List
+from typing import Annotated, TypedDict, List
+
+from model_config import MODEL
 
 # Import our new tool
 from tools.word_counter import count_words
@@ -18,7 +21,8 @@ load_dotenv()
 # --- 2. Define the Agent's State ---
 # We are adding a new key, `tool_calls`, to store the LLM's decision to use a tool.
 class AgentState(TypedDict):
-    messages: List[HumanMessage | AIMessage | ToolMessage]
+    # operator.add appends each node's messages instead of replacing the list.
+    messages: Annotated[List[HumanMessage | AIMessage | ToolMessage], operator.add]
     tool_calls: List[dict]  # LangGraph uses this to route to the ToolNode
 
 
@@ -30,7 +34,7 @@ def call_model(state: AgentState):
     llm = ChatOpenAI(
         base_url="https://openrouter.ai/api/v1",
         api_key=os.getenv("OPENROUTER_API_KEY"),
-        model="google/gemini-2.5-flash",
+        model=MODEL,
     )
 
     # We bind our tool to the LLM. This makes the LLM "aware" of the tool.
@@ -43,7 +47,8 @@ def call_model(state: AgentState):
 
 
 # The node that executes the tools our agent decides to use.
-tool_node = ToolNode([count_words])
+# handle_tool_errors: tell the model about a failed tool instead of stopping the agent.
+tool_node = ToolNode([count_words], handle_tool_errors=True)
 
 
 # --- 4. Define the Edges (The Logic Flow) ---
@@ -85,9 +90,12 @@ graph_builder.add_conditional_edges(
 graph_builder.add_edge("call_tools", "call_model")
 
 # --- 6. Compile and Run the Agent ---
-agent_graph = graph_builder.compile()
+# LangGraph's own default is 10,007 steps. Stop a looping agent early.
+agent_graph = graph_builder.compile().with_config(recursion_limit=25)
 
 if __name__ == "__main__":
+    if not os.getenv("OPENROUTER_API_KEY"):
+        raise SystemExit("OPENROUTER_API_KEY is not set. Add it to your .env file (Lesson 1).")
     query = "How many words are in the text 'I am a skilled AI engineer'?"
 
     # The input to the graph is the initial state.

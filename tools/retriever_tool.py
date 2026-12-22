@@ -41,6 +41,9 @@ def codebase_retriever(query: str) -> str:
         embeddings = HuggingFaceEmbeddings(
             model_name="sentence-transformers/all-MiniLM-L6-v2"
         )
+        # WARNING: index.pkl is a pickle file, and loading a pickle can run any code in it.
+        # The flag below turns that protection off. Only load an index you built yourself
+        # with 04_create_vectorstore.py, never one from someone else.
         db = FAISS.load_local(
             str(VECTORSTORE_PATH), embeddings, allow_dangerous_deserialization=True
         )
@@ -56,7 +59,8 @@ def codebase_retriever(query: str) -> str:
 
             # The SANDBOX VALIDATION logic from Lesson 7 remains.
             try:
-                resolved_path = Path(source_path_str).resolve()
+                # An index built on Windows stores "source_code\\file.py".
+                resolved_path = Path(source_path_str.replace("\\", "/")).resolve()
                 if not resolved_path.is_relative_to(ALLOWED_DIRECTORY):
                     print(
                         f"⚠️ SECURITY WARNING: Attempted to access restricted path: {source_path_str}"
