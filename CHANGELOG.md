@@ -19,6 +19,7 @@ Below, "the new code" means the `main` branch.
 | The web app sent its rules as a user message and never showed which tool it used | Lesson 9 onwards | Use the new code |
 | If a model call failed in Lesson 8, the index stayed in `vectorstore_backup/` | Lesson 8 | Rename that folder back to `vectorstore/` |
 | An index built on Windows was refused on macOS and Linux. The index in this repository is one | macOS and Linux users, Lesson 7 onwards | Use the new code |
+| On Windows, building the index could stop with a `UnicodeDecodeError` | Windows users who cloned `main` | Use the new `04_create_vectorstore.py`, then run it again |
 | A missing key gave an error about OpenAI | Everyone | Scripts now name `OPENROUTER_API_KEY` |
 
 Also new: tested, pinned package versions; one place for the model name (`model_config.py`); `check_models.py`, which tells you when that model is being retired; and `tests/smoke_test.py`.

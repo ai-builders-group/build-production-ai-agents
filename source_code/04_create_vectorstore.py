@@ -23,6 +23,7 @@ def main():
         SOURCE_CODE_PATH,
         glob="**/*.py",  # Load only Python files
         loader_cls=TextLoader,  # Use TextLoader for .py files
+        loader_kwargs={"encoding": "utf-8"},  # Windows may use another encoding
     )
     documents = loader.load()
     print(f"Loaded {len(documents)} document(s).")
