@@ -77,7 +77,7 @@ This branch has only the lessons. The finished code and `requirements.txt` are o
 *   **Lessons 2, 3 and 5:** in the agent's state class, write `messages: Annotated[List[...], operator.add]`, with the printed types inside `List[...]`. Add `Annotated` to the `typing` import, and add `import operator` if it is missing. Without this the agent forgets earlier messages, and after a tool call that includes your question and its security rules.
 *   **Lessons 3 and 5:** add `handle_tool_errors=True` to `ToolNode(...)`. Without it, a tool that fails stops the whole agent.
 *   **Lessons 3 and 5:** write `graph_builder.compile().with_config(recursion_limit=25)`. Without the limit, an agent that keeps calling tools can spend your credit for thousands of steps.
-*   **Lesson 10:** delete `COPY .env .` from the Dockerfile, and make sure your `.dockerignore` has the lines `**/.env` and `**/.env.*`. This branch's file now has them. Older copies of this branch, the file printed in the lesson and the `lesson-10-complete` tag don't, so add them there. The tag needs the Dockerfile change too. Otherwise your keys end up inside the image. If the build stops because it can't find `.env`, the `COPY .env .` line is still in your Dockerfile. Start the container with `docker run -p 8000:8000 -v "$PWD/.env:/app/.env:ro" <image>`, where `<image>` is the name you gave it.
+*   **Lesson 10:** delete `COPY .env .` from the Dockerfile, and make sure your `.dockerignore` has the lines `**/.env` and `**/.env.*`. This branch's file now has them, and the `lesson-10-complete` tag has both changes since December 24, 2026. The files printed in the lesson and copies you downloaded earlier don't, so make the changes there. Otherwise your keys end up inside the image. If the build stops because it can't find `.env`, the `COPY .env .` line is still in your Dockerfile. Start the container with `docker run -p 8000:8000 -v "$PWD/.env:/app/.env:ro" <image>`, where `<image>` is the name you gave it.
 
 If an error names `OPENAI_API_KEY`, your `OPENROUTER_API_KEY` was not found: check your `.env` file.
 
@@ -93,7 +93,7 @@ See [CHANGELOG.md](CHANGELOG.md) for what changed and who is affected.
 
 
 ### 2. Stuck? Check the Solution
-We have created immutable tags for the completion of every lesson. If you are stuck on Lesson 3, you can peek at the solution code.
+We have created a tag for the completion of every lesson. If you are stuck on Lesson 3, you can peek at the solution code.
 
 **To view the solution for a specific lesson:**
 ```git checkout lesson-3-complete```
