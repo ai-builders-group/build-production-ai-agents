@@ -17,3 +17,6 @@ vectorstore/
 **/.env
 **/.env.*
 !**/.env.template
+
+# The Git history
+.git/

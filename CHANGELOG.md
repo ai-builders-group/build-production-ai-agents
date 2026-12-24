@@ -4,7 +4,7 @@
 
 **If you built a Docker image with the old Dockerfile and shared or pushed it, replace your keys now.** The old Lesson 10 image contains your `.env` file, and anyone who can pull the image can read it. Replace every key you kept in that file, usually OpenRouter and LangSmith: delete the old key on the provider's website and create a new one. The key pages are https://openrouter.ai/keys and https://smith.langchain.com/settings. Deleting the image is not enough. Images built from `main` no longer contain `.env`: mount it when you start the container (see the README).
 
-The Lesson 10 PDF and the `lesson-10-complete` tag still have the old Dockerfile. Before you build from either, take `Dockerfile` and `.dockerignore` from `main`. Also change the import in `04_create_vectorstore.py` as the README shows for Lesson 4, or the build stops.
+The Lesson 10 PDF still shows the old Dockerfile. Before you build from it, take `Dockerfile` and `.dockerignore` from `main`. The `lesson-10-complete` tag has the corrected files since December 24, 2026. If you downloaded the code earlier, run `git fetch --tags --force` before you use the tag. With the PDF or the tag, also change the import in `04_create_vectorstore.py` as the README shows for Lesson 4, or the build stops.
 
 Below, "the new code" means the `main` branch.
 
@@ -24,4 +24,4 @@ Below, "the new code" means the `main` branch.
 
 Also new: tested, pinned package versions; one place for the model name (`model_config.py`); `check_models.py`, which tells you when that model is being retired; and `tests/smoke_test.py`.
 
-The lesson tags have not changed.
+Of the lesson tags, only `lesson-10-complete` has changed: its Docker image no longer contains your `.env` file or the Git history.

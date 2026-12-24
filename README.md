@@ -57,7 +57,7 @@ Running this with a team? See the [team guide](curriculum/RUN_IT_WITH_YOUR_TEAM.
 docker build -t my-agent .
 docker run -p 8000:8000 -v "$PWD/.env:/app/.env:ro" my-agent
 ```
-In the cloud, set the same variables from your provider's secret manager. The PDF and the `lesson-10-complete` tag still have the old Dockerfile. If you ever pushed or shared an image built with it, that image contains your `.env`: revoke those keys and create new ones.
+In the cloud, set the same variables from your provider's secret manager. The PDF still shows the old Dockerfile, and so does the `lesson-10-complete` tag if you downloaded it before December 24, 2026. If you ever pushed or shared an image built with it, that image contains your `.env`: revoke those keys and create new ones.
 
 ---
 
@@ -77,7 +77,7 @@ Open the file `curriculum/START_HERE_Welcome.pdf` to begin.
 
 
 ### 2. Stuck? Check the Solution
-We have created immutable tags for the completion of every lesson. If you are stuck on Lesson 3, you can peek at the solution code.
+We have created a tag for the completion of every lesson. If you are stuck on Lesson 3, you can peek at the solution code.
 
 **To view the solution for a specific lesson:**
 ```git checkout lesson-3-complete```
