@@ -12,3 +12,11 @@ venv/
 
 # Data artifacts that will be BUILT inside the container
 vectorstore/
+
+# Secrets: pass them at run time, never bake them into the image
+**/.env
+**/.env.*
+!**/.env.template
+
+# The Git history
+.git/

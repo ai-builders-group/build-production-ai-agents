@@ -16,10 +16,9 @@ COPY requirements.txt .
 # Step 4: Install dependencies in a clean, non-cached way.
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Step 5: Copy the .env file with our secrets.
-# This is a simple method for local testing. In a real cloud deployment, secrets
-# would be injected securely using a service like AWS Secrets Manager or GCP Secret Manager.
-COPY .env .
+# Step 5: Secrets are NOT copied into the image: anyone who can pull it could read them.
+# .dockerignore keeps .env out of the build. Pass the keys when you start the container:
+#   docker run -p 8000:8000 -v "$PWD/.env:/app/.env:ro" <image>
 
 # Step 6: Copy the rest of the application source code and configuration.
 COPY . .
